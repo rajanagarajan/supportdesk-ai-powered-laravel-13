@@ -21,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+
+        if ($this->app->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
         // Editing a ticket invalidates its cached assistant result (web + API).
         Ticket::updated(function (Ticket $ticket) {
             Cache::forget('ticket:'.$ticket->id.':ai:v1');

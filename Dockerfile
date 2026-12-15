@@ -25,3 +25,5 @@ COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
 USER www-data
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+RUN php artisan package:discover --ansi

@@ -94,10 +94,22 @@ class TicketAiService
             throw new RuntimeException('rate limit');
         }
 
+        
         if ($response->failed()) {
-            // Status only: response bodies and headers are never logged.
-            throw new RuntimeException('HTTP '.$response->status());
+            $errorBody = $response->body();
+
+            // Never expose the API key in application logs.
+            $apiKey = (string) ($provider['key'] ?? '');
+
+            if ($apiKey !== '') {
+                $errorBody = str_replace($apiKey, '[REDACTED]', $errorBody);
+            }
+
+            throw new RuntimeException(
+                'HTTP '.$response->status().': '.Str::limit($errorBody, 1500, '')
+            );
         }
+
 
         $content = $response->json('choices.0.message.content');
 

@@ -2,6 +2,8 @@
 
 A full-stack customer support management application built with **Laravel 13**, **PHP**, and **MySQL**, featuring customer and ticket management with locally hosted AI assistance.
 
+Live Demo: https://supportdesk-ai-powered-laravel-13.onrender.com/login
+
 ## Features
 
 - **Dashboard** – Overview of customers, tickets, and ticket statuses.

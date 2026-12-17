@@ -175,6 +175,14 @@ Developed as a full-stack Laravel portfolio project to demonstrate backend devel
 
 This project is available for learning and portfolio demonstration. Add a formal license if you intend to grant others reuse rights.
 
+
+## Role-Based Access Control (RBAC)
+
+- **Admin:** Full access to customer and ticket management operations.
+- **Demo User:** Read-only access to the application for evaluation purposes.
+- Role-based authorization restricts unauthorized create, update, and delete operations.
+- Access restrictions are enforced on the backend, not just hidden in the user interface.
+
 ## Application Screenshots
 
 ### Login Page

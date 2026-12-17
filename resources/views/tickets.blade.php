@@ -28,83 +28,85 @@
                     {{ $statusCounts['resolved'] ?? 0 }} resolved
                 </span>
             </div>
-
-            <button type="button" onclick="toggleRow('ticket-create')"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                Create ticket
-            </button>
+            @if(auth()->user()->role !== 'demo')
+                <button type="button" onclick="toggleRow('ticket-create')"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Create ticket
+                </button>
+            @endif
         </div>
+        @if(auth()->user()->role !== 'demo')
+            <div id="ticket-create" class="{{ $errors->any() ? '' : 'hidden' }}">
+                <form method="POST" action="/tickets" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    @csrf
 
-        <div id="ticket-create" class="{{ $errors->any() ? '' : 'hidden' }}">
-            <form method="POST" action="/tickets" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                @csrf
-
-                <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
-                    <div>
-                        <h2 class="text-sm font-semibold text-slate-900">New support ticket</h2>
-                        <p class="mt-0.5 text-xs text-slate-500">Capture the issue details so your team can follow up and resolve it quickly.</p>
-                    </div>
-                    <button type="button" onclick="toggleRow('ticket-create')" aria-label="Close form"
-                            class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="grid gap-4 px-5 py-5 sm:grid-cols-2">
-                    <div>
-                        <label for="new-ticket-customer" class="{{ $labelClass }}">Customer</label>
-                        <select id="new-ticket-customer" name="customer_id" required class="{{ $inputClass }}">
-                            <option value="">Select a customer</option>
-                            @foreach ($customerOptions as $customer)
-                                <option value="{{ $customer->id }}" @selected(old('customer_id') == $customer->id)>{{ $customer->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="new-ticket-subject" class="{{ $labelClass }}">Subject</label>
-                        <input id="new-ticket-subject" type="text" name="subject" value="{{ old('subject') }}" placeholder="Short summary of the issue" required class="{{ $inputClass }}">
+                    <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-900">New support ticket</h2>
+                            <p class="mt-0.5 text-xs text-slate-500">Capture the issue details so your team can follow up and resolve it quickly.</p>
+                        </div>
+                        <button type="button" onclick="toggleRow('ticket-create')" aria-label="Close form"
+                                class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
 
-                    <div class="sm:col-span-2">
-                        <label for="new-ticket-description" class="{{ $labelClass }}">Description</label>
-                        <textarea id="new-ticket-description" name="description" rows="4" placeholder="Describe the customer's issue in detail..." required class="{{ $inputClass }}">{{ old('description') }}</textarea>
+                    <div class="grid gap-4 px-5 py-5 sm:grid-cols-2">
+                        <div>
+                            <label for="new-ticket-customer" class="{{ $labelClass }}">Customer</label>
+                            <select id="new-ticket-customer" name="customer_id" required class="{{ $inputClass }}">
+                                <option value="">Select a customer</option>
+                                @foreach ($customerOptions as $customer)
+                                    <option value="{{ $customer->id }}" @selected(old('customer_id') == $customer->id)>{{ $customer->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="new-ticket-subject" class="{{ $labelClass }}">Subject</label>
+                            <input id="new-ticket-subject" type="text" name="subject" value="{{ old('subject') }}" placeholder="Short summary of the issue" required class="{{ $inputClass }}">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="new-ticket-description" class="{{ $labelClass }}">Description</label>
+                            <textarea id="new-ticket-description" name="description" rows="4" placeholder="Describe the customer's issue in detail..." required class="{{ $inputClass }}">{{ old('description') }}</textarea>
+                        </div>
+
+                        <div>
+                            <label for="new-ticket-priority" class="{{ $labelClass }}">Priority</label>
+                            <select id="new-ticket-priority" name="priority" required class="{{ $inputClass }}">
+                                <option value="low" @selected(old('priority') === 'low')>Low</option>
+                                <option value="medium" @selected(old('priority', 'medium') === 'medium')>Medium</option>
+                                <option value="high" @selected(old('priority') === 'high')>High</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="new-ticket-status" class="{{ $labelClass }}">Status</label>
+                            <select id="new-ticket-status" name="status" required class="{{ $inputClass }}">
+                                <option value="open" @selected(old('status', 'open') === 'open')>Open</option>
+                                <option value="in_progress" @selected(old('status') === 'in_progress')>In progress</option>
+                                <option value="resolved" @selected(old('status') === 'resolved')>Resolved</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div>
-                        <label for="new-ticket-priority" class="{{ $labelClass }}">Priority</label>
-                        <select id="new-ticket-priority" name="priority" required class="{{ $inputClass }}">
-                            <option value="low" @selected(old('priority') === 'low')>Low</option>
-                            <option value="medium" @selected(old('priority', 'medium') === 'medium')>Medium</option>
-                            <option value="high" @selected(old('priority') === 'high')>High</option>
-                        </select>
+                    <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:justify-end">
+                        <button type="button" onclick="toggleRow('ticket-create')"
+                                class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+                            Create ticket
+                        </button>
                     </div>
-                    <div>
-                        <label for="new-ticket-status" class="{{ $labelClass }}">Status</label>
-                        <select id="new-ticket-status" name="status" required class="{{ $inputClass }}">
-                            <option value="open" @selected(old('status', 'open') === 'open')>Open</option>
-                            <option value="in_progress" @selected(old('status') === 'in_progress')>In progress</option>
-                            <option value="resolved" @selected(old('status') === 'resolved')>Resolved</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:justify-end">
-                    <button type="button" onclick="toggleRow('ticket-create')"
-                            class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                        Cancel
-                    </button>
-                    <button type="submit"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-                        Create ticket
-                    </button>
-                </div>
-            </form>
-        </div>
+                </form>
+            </div>
+        @endif
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -159,98 +161,99 @@
                                             </svg>
                                             Assistant
                                         </button>
-
-                                        <button type="button" onclick="toggleRow('edit-ticket-{{ $ticket->id }}')"
-                                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
-                                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
-                                            </svg>
-                                            Edit
-                                        </button>
-
-                                        <form method="POST" action="/tickets/{{ $ticket->id }}"
-                                              onsubmit="return confirm('Delete this ticket?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+                                        @if(auth()->user()->role !== 'demo')
+                                            <button type="button" onclick="toggleRow('edit-ticket-{{ $ticket->id }}')"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
                                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
                                                 </svg>
-                                                Delete
+                                                Edit
                                             </button>
-                                        </form>
+
+                                            <form method="POST" action="/tickets/{{ $ticket->id }}"
+                                                onsubmit="return confirm('Delete this ticket?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+                                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                                    </svg>
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
+                            @if(auth()->user()->role !== 'demo')
+                                <tr id="edit-ticket-{{ $ticket->id }}" class="hidden bg-slate-50/70">
+                                    <td colspan="7" class="px-5 py-4">
+                                        <form method="POST" action="/tickets/{{ $ticket->id }}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                            @csrf
+                                            @method('PUT')
 
-                            <tr id="edit-ticket-{{ $ticket->id }}" class="hidden bg-slate-50/70">
-                                <td colspan="7" class="px-5 py-4">
-                                    <form method="POST" action="/tickets/{{ $ticket->id }}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                                        @csrf
-                                        @method('PUT')
-
-                                        <div class="flex items-center justify-between gap-3">
-                                            <h3 class="text-sm font-semibold text-slate-900">Edit ticket <span class="font-normal text-slate-400">#{{ $ticket->id }}</span></h3>
-                                            <button type="button" onclick="toggleRow('edit-ticket-{{ $ticket->id }}')" aria-label="Close editor"
-                                                    class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
-                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                                                </svg>
-                                            </button>
-                                        </div>
-
-                                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                            <div>
-                                                <label for="edit-customer-{{ $ticket->id }}" class="{{ $labelClass }}">Customer</label>
-                                                <select id="edit-customer-{{ $ticket->id }}" name="customer_id" required class="{{ $inputClass }}">
-                                                    @foreach ($customerOptions as $customer)
-                                                        <option value="{{ $customer->id }}" @selected($ticket->customer_id == $customer->id)>{{ $customer->name }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label for="edit-subject-{{ $ticket->id }}" class="{{ $labelClass }}">Subject</label>
-                                                <input id="edit-subject-{{ $ticket->id }}" type="text" name="subject" value="{{ $ticket->subject }}" required class="{{ $inputClass }}">
+                                            <div class="flex items-center justify-between gap-3">
+                                                <h3 class="text-sm font-semibold text-slate-900">Edit ticket <span class="font-normal text-slate-400">#{{ $ticket->id }}</span></h3>
+                                                <button type="button" onclick="toggleRow('edit-ticket-{{ $ticket->id }}')" aria-label="Close editor"
+                                                        class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
                                             </div>
 
-                                            <div class="sm:col-span-2">
-                                                <label for="edit-description-{{ $ticket->id }}" class="{{ $labelClass }}">Description</label>
-                                                <textarea id="edit-description-{{ $ticket->id }}" name="description" rows="3" required class="{{ $inputClass }}">{{ $ticket->description }}</textarea>
+                                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                                <div>
+                                                    <label for="edit-customer-{{ $ticket->id }}" class="{{ $labelClass }}">Customer</label>
+                                                    <select id="edit-customer-{{ $ticket->id }}" name="customer_id" required class="{{ $inputClass }}">
+                                                        @foreach ($customerOptions as $customer)
+                                                            <option value="{{ $customer->id }}" @selected($ticket->customer_id == $customer->id)>{{ $customer->name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label for="edit-subject-{{ $ticket->id }}" class="{{ $labelClass }}">Subject</label>
+                                                    <input id="edit-subject-{{ $ticket->id }}" type="text" name="subject" value="{{ $ticket->subject }}" required class="{{ $inputClass }}">
+                                                </div>
+
+                                                <div class="sm:col-span-2">
+                                                    <label for="edit-description-{{ $ticket->id }}" class="{{ $labelClass }}">Description</label>
+                                                    <textarea id="edit-description-{{ $ticket->id }}" name="description" rows="3" required class="{{ $inputClass }}">{{ $ticket->description }}</textarea>
+                                                </div>
+
+                                                <div>
+                                                    <label for="edit-priority-{{ $ticket->id }}" class="{{ $labelClass }}">Priority</label>
+                                                    <select id="edit-priority-{{ $ticket->id }}" name="priority" class="{{ $inputClass }}">
+                                                        <option value="low" @selected($ticket->priority === 'low')>Low</option>
+                                                        <option value="medium" @selected($ticket->priority === 'medium')>Medium</option>
+                                                        <option value="high" @selected($ticket->priority === 'high')>High</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label for="edit-status-{{ $ticket->id }}" class="{{ $labelClass }}">Status</label>
+                                                    <select id="edit-status-{{ $ticket->id }}" name="status" class="{{ $inputClass }}">
+                                                        <option value="open" @selected($ticket->status === 'open')>Open</option>
+                                                        <option value="in_progress" @selected($ticket->status === 'in_progress')>In progress</option>
+                                                        <option value="resolved" @selected($ticket->status === 'resolved')>Resolved</option>
+                                                    </select>
+                                                </div>
                                             </div>
 
-                                            <div>
-                                                <label for="edit-priority-{{ $ticket->id }}" class="{{ $labelClass }}">Priority</label>
-                                                <select id="edit-priority-{{ $ticket->id }}" name="priority" class="{{ $inputClass }}">
-                                                    <option value="low" @selected($ticket->priority === 'low')>Low</option>
-                                                    <option value="medium" @selected($ticket->priority === 'medium')>Medium</option>
-                                                    <option value="high" @selected($ticket->priority === 'high')>High</option>
-                                                </select>
+                                            <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                                <button type="button" onclick="toggleRow('edit-ticket-{{ $ticket->id }}')"
+                                                        class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                                                    Cancel
+                                                </button>
+                                                <button type="submit"
+                                                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+                                                    Save changes
+                                                </button>
                                             </div>
-                                            <div>
-                                                <label for="edit-status-{{ $ticket->id }}" class="{{ $labelClass }}">Status</label>
-                                                <select id="edit-status-{{ $ticket->id }}" name="status" class="{{ $inputClass }}">
-                                                    <option value="open" @selected($ticket->status === 'open')>Open</option>
-                                                    <option value="in_progress" @selected($ticket->status === 'in_progress')>In progress</option>
-                                                    <option value="resolved" @selected($ticket->status === 'resolved')>Resolved</option>
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                                            <button type="button" onclick="toggleRow('edit-ticket-{{ $ticket->id }}')"
-                                                    class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                                                Cancel
-                                            </button>
-                                            <button type="submit"
-                                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-                                                Save changes
-                                            </button>
-                                        </div>
-                                    </form>
-                                </td>
-                            </tr>
-
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endif
                             <tr id="assistant-row-{{ $ticket->id }}" style="display:none;">
                                 <td colspan="7" class="bg-slate-50/60 p-0">
                                     <div id="assistant-panel-{{ $ticket->id }}" class="m-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 via-white to-violet-50/50 p-5 shadow-sm"></div>

@@ -17,15 +17,17 @@
                     <span class="ml-1 inline-flex items-center rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">{{ $customers->count() }} total</span>
                 </p>
             </div>
-            <button type="button" onclick="toggleRow('customer-create')"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                Add customer
-            </button>
+            @if(auth()->user()->role !== 'demo')
+                <button type="button" onclick="toggleRow('customer-create')"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Add customer
+                </button>
+            @endif
         </div>
-
+        @if(auth()->user()->role !== 'demo')
         <div id="customer-create" class="{{ $errors->any() ? '' : 'hidden' }}">
             <form method="POST" action="/customers" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 @csrf
@@ -74,7 +76,7 @@
                 </div>
             </form>
         </div>
-
+        @endif
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4">
                 <div>
@@ -117,79 +119,82 @@
                                 <td class="whitespace-nowrap px-5 py-3.5 text-slate-600">{{ $customer->company ?: '—' }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-slate-500">{{ $customer->created_at?->format('d M Y') ?? '—' }}</td>
                                 <td class="whitespace-nowrap px-5 py-3.5">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <button type="button" onclick="toggleRow('edit-{{ $customer->id }}')"
-                                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
-                                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
-                                            </svg>
-                                            Edit
-                                        </button>
-
-                                        <form method="POST" action="/customers/{{ $customer->id }}"
-                                              onsubmit="return confirm('Are you sure you want to delete this customer and all related tickets?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
-                                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                                </svg>
-                                                Delete
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-
-                            <tr id="edit-{{ $customer->id }}" class="hidden bg-slate-50/70">
-                                <td colspan="5" class="px-5 py-4">
-                                    <form method="POST" action="/customers/{{ $customer->id }}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                                        @csrf
-                                        @method('PUT')
-
-                                        <div class="flex items-center justify-between gap-3">
-                                            <h3 class="text-sm font-semibold text-slate-900">Edit customer <span class="font-normal text-slate-400">#{{ $customer->id }}</span></h3>
-                                            <button type="button" onclick="toggleRow('edit-{{ $customer->id }}')" aria-label="Close editor"
-                                                    class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
-                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                                                </svg>
-                                            </button>
-                                        </div>
-
-                                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                            <div>
-                                                <label for="edit-name-{{ $customer->id }}" class="{{ $labelClass }}">Name</label>
-                                                <input id="edit-name-{{ $customer->id }}" type="text" name="name" value="{{ $customer->name }}" required class="{{ $inputClass }}">
-                                            </div>
-                                            <div>
-                                                <label for="edit-email-{{ $customer->id }}" class="{{ $labelClass }}">Email</label>
-                                                <input id="edit-email-{{ $customer->id }}" type="email" name="email" value="{{ $customer->email }}" required class="{{ $inputClass }}">
-                                            </div>
-                                            <div>
-                                                <label for="edit-phone-{{ $customer->id }}" class="{{ $labelClass }}">Phone</label>
-                                                <input id="edit-phone-{{ $customer->id }}" type="text" name="phone" value="{{ $customer->phone }}" class="{{ $inputClass }}">
-                                            </div>
-                                            <div>
-                                                <label for="edit-company-{{ $customer->id }}" class="{{ $labelClass }}">Company</label>
-                                                <input id="edit-company-{{ $customer->id }}" type="text" name="company" value="{{ $customer->company }}" class="{{ $inputClass }}">
-                                            </div>
-                                        </div>
-
-                                        <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                    @if(auth()->user()->role !== 'demo')
+                                        <div class="flex items-center justify-end gap-2">
                                             <button type="button" onclick="toggleRow('edit-{{ $customer->id }}')"
-                                                    class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                                                Cancel
+                                                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
+                                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                                                </svg>
+                                                Edit
                                             </button>
-                                            <button type="submit"
-                                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-                                                Save changes
-                                            </button>
+
+                                            <form method="POST" action="/customers/{{ $customer->id }}"
+                                                onsubmit="return confirm('Are you sure you want to delete this customer and all related tickets?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+                                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                                    </svg>
+                                                    Delete
+                                                </button>
+                                            </form>
                                         </div>
-                                    </form>
+                                    @endif
                                 </td>
                             </tr>
+                            @if(auth()->user()->role !== 'demo')
+                                <tr id="edit-{{ $customer->id }}" class="hidden bg-slate-50/70">
+                                    <td colspan="5" class="px-5 py-4">
+                                        <form method="POST" action="/customers/{{ $customer->id }}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                            @csrf
+                                            @method('PUT')
+
+                                            <div class="flex items-center justify-between gap-3">
+                                                <h3 class="text-sm font-semibold text-slate-900">Edit customer <span class="font-normal text-slate-400">#{{ $customer->id }}</span></h3>
+                                                <button type="button" onclick="toggleRow('edit-{{ $customer->id }}')" aria-label="Close editor"
+                                                        class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+
+                                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                                <div>
+                                                    <label for="edit-name-{{ $customer->id }}" class="{{ $labelClass }}">Name</label>
+                                                    <input id="edit-name-{{ $customer->id }}" type="text" name="name" value="{{ $customer->name }}" required class="{{ $inputClass }}">
+                                                </div>
+                                                <div>
+                                                    <label for="edit-email-{{ $customer->id }}" class="{{ $labelClass }}">Email</label>
+                                                    <input id="edit-email-{{ $customer->id }}" type="email" name="email" value="{{ $customer->email }}" required class="{{ $inputClass }}">
+                                                </div>
+                                                <div>
+                                                    <label for="edit-phone-{{ $customer->id }}" class="{{ $labelClass }}">Phone</label>
+                                                    <input id="edit-phone-{{ $customer->id }}" type="text" name="phone" value="{{ $customer->phone }}" class="{{ $inputClass }}">
+                                                </div>
+                                                <div>
+                                                    <label for="edit-company-{{ $customer->id }}" class="{{ $labelClass }}">Company</label>
+                                                    <input id="edit-company-{{ $customer->id }}" type="text" name="company" value="{{ $customer->company }}" class="{{ $inputClass }}">
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                                <button type="button" onclick="toggleRow('edit-{{ $customer->id }}')"
+                                                        class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                                                    Cancel
+                                                </button>
+                                                <button type="submit"
+                                                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+                                                    Save changes
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endif
                         @empty
                             <tr>
                                 <td colspan="5" class="px-6 py-14">

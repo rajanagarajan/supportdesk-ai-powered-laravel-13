@@ -167,3 +167,14 @@ Developed as a full-stack Laravel portfolio project to demonstrate backend devel
 ## License
 
 This project is available for learning and portfolio demonstration. Add a formal license if you intend to grant others reuse rights.
+
+## Application Screenshots
+
+### Login Page
+![Login](screenshots/login.png)
+
+### Tickets Dashboard
+![Tickets](screenshots/tickets.png)
+
+### AI Ticket Analysis
+![AI Response](screenshots/ai-response.png)

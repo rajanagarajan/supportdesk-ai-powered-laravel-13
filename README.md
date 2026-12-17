@@ -4,6 +4,13 @@ A full-stack customer support management application built with **Laravel 13**, 
 
 Live Demo: https://supportdesk-ai-powered-laravel-13.onrender.com/login
 
+Demo Login
+
+Email: demo@supportcrm.com
+Password: P@ssword123!
+
+Important Note: Demo account is provided for evaluation purposes.
+
 ## Features
 
 - **Dashboard** – Overview of customers, tickets, and ticket statuses.
